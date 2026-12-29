@@ -58,6 +58,37 @@ screen alongside the comic and audiobook rails. Hide either from its ×, or
 toggle them on your Profile page; the choice is saved to your account, so it
 follows you between devices.
 
+## Send to Kindle
+
+The mail button on a book emails its EPUB or PDF to your Kindle. It needs
+version 0.6.0 or newer of the Books plugin.
+
+**Once, by an admin:** open **Settings → Plugins → Send to Kindle** and fill in
+a mail server that books can be sent from. **Send test email** checks the
+values before you save, by mailing the sender address itself.
+
+| Field | What to enter |
+| --- | --- |
+| Mail server, port, encryption | From your mail provider. For Gmail: `smtp.gmail.com`, port 587, STARTTLS. |
+| Username and password | Your mail login. Gmail needs an [app password](https://support.google.com/accounts/answer/185833), not your normal one. |
+| Sender address | Leave blank to use the username. Everyone who sends books sees it. |
+| Largest email | What your mail server accepts, 25 MB for most. A book grows by about a third in an email, so 25 MB carries books up to about 18 MB. Amazon takes at most 50 MB. |
+
+**Once, by each user:** add your Kindle address on your Profile page, or when
+you send your first book. In your Amazon account it is listed under **Manage
+Your Content and Devices → Preferences → Personal Document Settings**. On that
+same page, add the sender address BackIssue shows you to the **Approved
+Personal Document E-mail List**.
+
+::: tip The book says it was sent but never arrives
+BackIssue only knows that the mail server took the email. Amazon drops books
+from senders you have not approved, so check that list first, then look for a
+message from Amazon in your inbox. Copy-protected books do not work.
+:::
+
+Sending needs the **Send books to Kindle** permission, which trusted users have
+by default. Give it to other roles under **Users → Roles**.
+
 ## On your phone and tablet
 
 The BackIssue apps for [Android](android) and [iPhone and iPad](ios) read your books too. Books sit in the
@@ -209,4 +240,5 @@ ordinary local book. The same for audiobooks:
   into the Books library as `Author/Series/Title.ext`.
 - **Permission** — *Books library* (`ebooks.use`, viewer tier) covers reading
   and downloading book files. Scanning and re-matching ride the normal
-  library-management permission.
+  library-management permission. *Send books to Kindle* (`ebooks.kindle`, trusted
+  tier) covers [sending](#send-to-kindle).
