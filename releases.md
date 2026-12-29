@@ -26,6 +26,96 @@ with its build attached.
 
 These changes are on the `dev` image and are not in a tagged release yet.
 
+## 0.9.5
+
+*Released 2026-12-28.*
+
+### Added
+
+- **A better Library search.** Words match in any order ("Guin Ursula"), accents and punctuation
+  no longer matter ("bronte" finds Brontë, "spiderman" finds Spider-Man, "batman and robin" finds
+  Batman & Robin), and a book is found by its own title when it sits inside a series. Results open
+  on the best match; the sort menu still offers the others, and your saved sort comes back when you
+  clear the search. One or two letters now match the start of a word only. Existing libraries are
+  indexed in the background after the update, and search works meanwhile.
+- **The Library search finds books by author.** Typing an author's name now brings up their ebooks
+  and audiobooks, not only titles that contain it. With the Ebooks plugin, an ISBN finds its book too.
+- **Convert PDF and EPUB downloads to CBZ.** A new option under Settings → Library → File
+  organization (off by default). A PDF or fixed-layout EPUB that holds one image per page, which
+  is how official digital volumes are usually published, has its pages copied out as they are
+  into a CBZ: a JPEG keeps its exact bytes, a raw image becomes a PNG, and the result is tagged
+  and named like any other download. Nothing is rendered; a file that is not built that way
+  (text over the pages, several images on a page, JPEG 2000) is kept as downloaded, and the log
+  names the page and the reason. (#22)
+- **The paged library list can be limited to comics.** `GET /api/collection` with `limit`/`offset`
+  accepts `native=1` to leave out books and audiobooks, and says so in its reply (`native: true`).
+  The mobile apps use it to page through large comic libraries instead of loading every series
+  at once.
+
+### Changed
+
+- **Rename files moves a series into its library's folder.** A series moved to another library
+  kept its files under the root they were in, laid out by the new library's folder pattern, so
+  the files never reached the new library's folder. Rename files and Reorganize library now file
+  a series under its own library's folder; a series whose library has no folder of its own stays
+  under the root it is in, as before. The preview and the confirm say so. (#19)
+- **Manga libraries name and tag files as volumes.** A manga series' default file pattern is now
+  `{series} Vol. {issue:2}` (`[Oshi No Ko] Vol. 01.cbz`) instead of the comic form, and its
+  ComicInfo carries the volume number in `Volume`, no `Number`, and `Manga` set to
+  `YesAndRightToLeft`, which is what Kavita and Komga expect. A file pattern you typed still
+  applies to every library; comics are unchanged. (#16)
+
+### Fixed
+
+- **Automatic search took the right number from the wrong volume.** Searching Wolverine (2003) could
+  bring back issues of a later or earlier Wolverine. A release's year is now checked against the
+  issue's own date, so one from another volume of the same name is refused, and a release tagged with
+  the issue's year ranks first. When the date is not known, a release from before the volume began is
+  refused. The indexer feed watch, which did not look at the year at all, follows the same rule.
+  Manual search still lists every result. (#25, #28)
+- **Release names with a bare year were misread.** `Batman.and.Robin.021.2025.digital` was taken for
+  issue 21.2025, or issue 2025, and never matched. A year straight after the number is now read as
+  the year. (#28)
+- **Series with "/" or ":" in the name found nothing.** Indexers match those literally and release
+  names leave them out, so "Batman/Superman: World's Finest" is now also searched as
+  "Batman Superman World's Finest". (#28)
+- **`{date}` was empty in the names of downloaded files.** A pattern such as
+  `{series} {issue} ({date:y})` gave `Batman 001.cbz`. Downloads now carry the issue's cover date;
+  files already downloaded are corrected by Rename files. (#24)
+- **"Rename all files" gave manga the comic name.** It now uses the volume pattern
+  (`Oshi No Ko Vol. 01.cbz`), as downloads and Rename files do. (#26)
+- **EPUB downloads never reached the CBZ conversion.** Torrent, usenet and pack downloads skipped
+  `.epub` files, so "Convert PDF and EPUB downloads to CBZ" could not act on them. They are now
+  converted; with the option off, or for an EPUB that is not one image per page, the download fails
+  with that reason. (#27)
+- **A series added to a library lost it after a restart.** A series added with monitoring off and
+  no files yet counted as a catalog row at start-up ("Removed 1 non-collection catalog rows"), so
+  its library was cleared and the next download filed under the default library. The start-up
+  check now counts the same things the collection does: a follow by any user and issue picks
+  keep a series in its library. (#18)
+- **Deluge behind a VPN could not add torrents.** BackIssue asked Deluge to fetch the .torrent from
+  the indexer link itself, which a VPN-isolated Deluge often cannot reach, so the add hung until
+  the timeout ("The operation was aborted due to timeout"). BackIssue now fetches the file and
+  hands Deluge the bytes, as it already did for qBittorrent, so a private tracker's download link
+  is also hit only once. Magnets are unchanged. (#21)
+- **Grabbing through the API with only the catalog issue id.** `POST /api/search/grab` without
+  `number` and `name` made an issue with no number, so the file was saved as `Series - #.cbz` and
+  never tagged. The number now comes from the cached catalog issue. The torrent and usenet sources
+  also accept either `downloadUrl` or `nzbUrl` on a result, and a result with neither is refused
+  with a clear error instead of an empty add at the download client. (#20)
+- **A manga chapter pack filed chapters as volumes.** A pack of chapter files (`c001`, `ch. 12`,
+  `Chapter 5`) matched a manga series' volumes by number, so chapters 1 to 13 were imported as
+  volumes 1 to 13. Chapter files are now left out of a manga series' pack import and listed as
+  "chapter N, not a volume"; volume files (`v01`, `Vol. 1`) and bare numbers import as before.
+  Comic series are unchanged. (#17)
+- **A refresh could erase a series cover.** When a metadata source answered without any art for a
+  series, the refresh overwrote the cover it already had with nothing, leaving the placeholder
+  with no way back. A missing cover from a source now keeps the existing one. (#15)
+- **KOReader reading time stopped syncing for heavy readers.** A device with more than about
+  1,500 unsynced page turns on one book sent an upload larger than the server would accept, and
+  the same upload was rejected on every sync after that. The server now accepts JSON bodies up
+  to 1 MB (it was 100 KB).
+
 ## 0.9.4
 
 *Released 2026-10-21.*
