@@ -291,6 +291,10 @@ Most installs set these four and nothing else. The first three are read by the
 container's startup script rather than the app itself, so they only apply to
 Docker.
 
+The browser image switches to that user and group once `PUID` is set. Without
+it, that image runs as root, and only `UMASK` applies. If that user can't write to the data folder, the app doesn't start and
+the log says why.
+
 | Variable | Default | What it does |
 |---|---|---|
 | `PUID` | `99` | The user id the app runs as, so files it writes to your shares are owned by you rather than root. Run `id` to find yours. |
